@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift Happens! — crack the word vault</title>
+<style>
+  :root{
+    --bg:#10131f; --panel:#1a1f33; --panel2:#232a47; --ink:#f4f1e6; --muted:#a9b0cc;
+    --gold:#ffc94d; --mint:#3ddc97; --pink:#ff6b9d; --red:#ff5d5d; --line:#39426b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:
+      radial-gradient(900px 500px at 15% -10%,#2c3560 0,transparent 60%),
+      radial-gradient(800px 500px at 110% 110%,#3a2350 0,transparent 55%),var(--bg);
+    color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;
+    display:flex;justify-content:center;padding:20px 14px 40px}
+  main{width:min(760px,100%)}
+  header{text-align:center;margin:6px 0 14px}
+  h1{margin:0;font-size:clamp(38px,8vw,62px);letter-spacing:.02em;line-height:1}
+  h1 .bang{color:var(--gold)}
+  .tag{color:var(--muted);margin-top:8px;font-size:clamp(14px,2.6vw,17px)}
+  .tag b{color:var(--ink)}
+  .hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:8px 16px;text-align:center;min-width:104px}
+  .stat small{display:block;color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  .stat strong{font-size:22px}
+  .dots{display:flex;gap:6px;justify-content:center;margin:2px 0 14px}
+  .dot{width:26px;height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+  .dot.done{background:var(--mint);border-color:var(--mint)}
+  .dot.now{background:var(--gold);border-color:var(--gold)}
+  .vault{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:24px;padding:22px 18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:center}
+  .vault.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}
+    40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+  .clue{font-size:clamp(17px,3.4vw,21px);margin:0 0 4px}
+  .clue .cat{color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.72em}
+  .label{color:var(--muted);font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin:16px 0 8px}
+  .tiles{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;min-height:64px}
+  .tile{width:clamp(38px,9vw,58px);height:clamp(48px,11vw,68px);display:grid;place-items:center;
+    font-size:clamp(26px,6vw,40px);font-weight:800;border-radius:13px;
+    background:#0d1020;border:1px solid var(--line);color:var(--muted)}
+  .tiles.preview .tile{background:#fff7df;color:#22263d;border-color:#e8d9a8;
+    box-shadow:0 4px 0 #cbb96e;transition:transform .08s}
+  .tiles.preview .tile.pop{transform:translateY(-4px) rotate(-1.5deg)}
+  .tiles.preview.win .tile{background:var(--mint);border-color:var(--mint);color:#0b2b1d;box-shadow:0 4px 0 #1f9d6c}
+  .dial{display:flex;align-items:center;justify-content:center;gap:9px;margin:20px 0 4px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;border-radius:13px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);padding:11px 16px;font-weight:700}
+  button:hover{filter:brightness(1.15)} button:active{transform:translateY(1px)}
+  button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .turn{min-width:64px;font-size:17px}
+  .readout{min-width:118px;background:#0d1020;border:1px dashed var(--line);border-radius:13px;padding:9px 10px}
+  .readout small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+  .readout strong{font-size:21px;color:var(--gold)}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .unlock{background:var(--gold);color:#2a2000;border-color:var(--gold);font-size:18px;padding:13px 30px;
+    box-shadow:0 5px 0 #b98a1d}
+  .unlock:active{box-shadow:0 2px 0 #b98a1d}
+  .msg{min-height:28px;margin:14px 4px 0;font-size:16px}
+  .msg.good{color:var(--mint)} .msg.bad{color:var(--red)} .msg.warn{color:var(--pink)}
+  .how{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:16px 20px;margin-top:16px;color:var(--muted);line-height:1.55}
+  .how h2{color:var(--ink);margin:0 0 8px;font-size:17px}
+  .how ol{margin:0;padding-left:22px} .how b{color:var(--ink)}
+  .how code{background:#0d1020;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--gold)}
+  .end{display:none;text-align:center}
+  .end h2{font-size:34px;margin:8px 0}
+  .grade{font-size:76px;font-weight:900;color:var(--gold);line-height:1}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .confetti span{position:absolute;top:-40px;font-weight:900;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(560deg);opacity:.9}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>SHIFT HAPPENS<span class="bang">!</span></h1>
+    <p class="tag">Every vault word is Caesar-shifted into gibberish. <b>Turn the dial until it snaps into a real word</b> — then unlock it.</p>
+  </header>
+
+  <div class="hud" aria-label="Score board">
+    <div class="stat"><small>Vault</small><strong id="vaultNo">1 / 10</strong></div>
+    <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+    <div class="stat"><small>Streak</small><strong id="streak">0</strong></div>
+    <div class="stat"><small>Time</small><strong id="timer">0s</strong></div>
+  </div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
+  <section class="vault" id="vault">
+    <div id="play">
+      <p class="clue"><span class="cat" id="category">Clue</span><br><span id="clue"></span></p>
+      <p class="label">On the vault door</p>
+      <div class="tiles" id="cipher" aria-label="Shifted word"></div>
+      <p class="label">Your dial makes it read</p>
+      <div class="tiles preview" id="preview" aria-label="Decoded preview"></div>
+
+      <div class="dial" aria-label="Shift dial">
+        <button class="turn" data-turn="-5" aria-label="Turn dial minus five">−5</button>
+        <button class="turn" data-turn="-1" aria-label="Turn dial minus one">−1</button>
+        <div class="readout"><small>Dial</small><strong id="dialVal">0</strong></div>
+        <button class="turn" data-turn="1" aria-label="Turn dial plus one">+1</button>
+        <button class="turn" data-turn="5" aria-label="Turn dial plus five">+5</button>
+      </div>
+
+      <div class="actions">
+        <button class="unlock" id="unlock">🔓 Unlock</button>
+        <button id="hint">Hint (−30)</button>
+        <button id="giveUp">Give up</button>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </div>
+
+    <div class="end" id="end">
+      <p class="label">All vaults attempted</p>
+      <div class="grade" id="grade">A</div>
+      <h2 id="endTitle">Vault master!</h2>
+      <p id="endStats"></p>
+      <div class="actions">
+        <button class="unlock" id="again">Play again</button>
+        <button id="share">Copy score</button>
+      </div>
+      <p class="msg" id="endMsg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How to play (10 seconds)</h2>
+    <ol>
+      <li>Read the clue. The vault word has every letter shifted by the same amount: <code>DSSOH</code> is <code>APPLE</code> shifted +3.</li>
+      <li>Turn the dial (or use <b>←</b> / <b>→</b>, with <b>Shift</b> for ±5) and watch the preview. Somewhere in the alphabet it becomes a real word that fits the clue.</li>
+      <li>Hit <b>Unlock</b> (or <b>Enter</b>). Fewer turns, less time and a longer streak mean more points. Beware <b>false friends</b>: a different real word that doesn't fit the clue costs you.</li>
+    </ol>
+  </section>
+  <footer>10 vaults · no sign-up · works offline · <span id="soundWrap"><button id="sound" style="padding:4px 10px">Sound: on</button></span></footer>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* Word bank: [word, category, clue]. Clues never contain the word itself. */
+const BANK = [
+  ["APPLE","Food","Crunchy fruit that keeps the doctor away"],
+  ["BANANA","Food","Yellow fruit in a bunch"],
+  ["CHEESE","Food","It matures in a cave and melts on toast"],
+  ["COFFEE","Drink","Morning fuel, served black or milky"],
+  ["PIZZA","Food","Round, cheesy, cut into triangles"],
+  ["HONEY","Food","Bees make it; bears love it"],
+  ["LEMON","Food","Sour yellow citrus"],
+  ["MANGO","Food","Tropical stone fruit, orange inside"],
+  ["TIGER","Animal","Striped big cat"],
+  ["ZEBRA","Animal","Horse in barcode pyjamas"],
+  ["PANDA","Animal","Black-and-white bamboo eater"],
+  ["EAGLE","Animal","Bald symbol with sharp talons"],
+  ["SHARK","Animal","Ocean predator with rows of teeth"],
+  ["WHALE","Animal","Largest animal on Earth"],
+  ["OTTER","Animal","Playful river swimmer that holds hands"],
+  ["KOALA","Animal","Eucalyptus-munching marsupial"],
+  ["GUITAR","Music","Six strings and a sound hole"],
+  ["PIANO","Music","88 keys, black and white"],
+  ["VIOLIN","Music","Four strings, played with a bow"],
+  ["TRUMPET","Music","Brass instrument with three valves"],
+  ["ROCKET","Space","It launches astronauts upward"],
+  ["PLANET","Space","Earth is one; Mars is another"],
+  ["COMET","Space","Icy visitor with a glowing tail"],
+  ["GALAXY","Space","Billions of stars, one spiral"],
+  ["CASTLE","Places","Moat, towers and a drawbridge"],
+  ["BRIDGE","Places","It carries you over the river"],
+  ["ISLAND","Places","Land with water on every side"],
+  ["DESERT","Places","Sand, cacti and very little rain"],
+  ["JUNGLE","Places","Dense, green and full of vines"],
+  ["HARBOR","Places","Where ships come home to rest"],
+  ["WINTER","Seasons","Snowmen and short days"],
+  ["SUMMER","Seasons","Long days and ice cream"],
+  ["AUTUMN","Seasons","Leaves turn gold and fall"],
+  ["THUNDER","Weather","The boom after the flash"],
+  ["RAINBOW","Weather","Seven colours after the rain"],
+  ["BREEZE","Weather","A gentle, friendly wind"],
+  ["PUZZLE","Play","Pieces that become a picture"],
+  ["CIRCUS","Play","Clowns, acrobats and a big top"],
+  ["KITE","Play","It dances on a string in the wind"],
+  ["CHESS","Play","Kings, queens and checkmate"],
+  ["ROBOT","Tech","Metal helper that follows code"],
+  ["CAMERA","Tech","It freezes a moment in a frame"],
+  ["LAPTOP","Tech","A computer you can fold shut"],
+  ["KEYBOARD","Tech","QWERTY lives here"],
+  ["DIAMOND","Treasure","Hardest gem, girl's best friend"],
+  ["TREASURE","Treasure","Buried gold marked with an X"],
+  ["CROWN","Treasure","Worn by kings and queens"],
+  ["JEWEL","Treasure","A precious stone that sparkles"],
+  ["WIZARD","Stories","Pointy hat, long beard, magic staff"],
+  ["DRAGON","Stories","Fire-breathing guardian of gold"],
+  ["PIRATE","Stories","Sails the seas saying 'arr'"],
+  ["KNIGHT","Stories","Armour, sword and a trusty horse"],
+  ["OCEAN","Nature","Vast salt water covering most of Earth"],
+  ["FOREST","Nature","A city of trees"],
+  ["RIVER","Nature","It flows to the sea"],
+  ["MOUNTAIN","Nature","Tall peak with a snowy cap"],
+  ["FLOWER","Nature","It blooms and bees visit"],
+  ["GARDEN","Nature","Where tomatoes and roses grow"],
+  ["BICYCLE","Travel","Two wheels, pedals and a bell"],
+  ["TRAIN","Travel","It runs on rails, station to station"],
+  ["SAILBOAT","Travel","Wind fills its canvas wings"],
+  ["CHEER","Feelings","What crowds shout when their team scores"]
+];
+/* Extra real words, only used to spot false friends: a readable word at the
+   wrong shift (CHEER rotated +7 reads JOLLY — a real word, wrong vault). */
+const COMMON = ("JOLLY DEED ONE BAR TRY GEL ANT NAG FUR SHE TIME YEAR PEOPLE WAY DAY MAN THING WOMAN LIFE CHILD WORLD SCHOOL STATE FAMILY STUDENT GROUP COUNTRY PROBLEM HAND PART PLACE CASE WEEK COMPANY SYSTEM PROGRAM QUESTION WORK GOVERNMENT NUMBER NIGHT POINT HOME WATER ROOM MOTHER AREA MONEY STORY FACT MONTH LOT RIGHT STUDY BOOK EYE JOB WORD BUSINESS ISSUE SIDE KIND HEAD HOUSE SERVICE FRIEND FATHER POWER HOUR GAME LINE END MEMBER LAW CAR CITY NAME TEAM MINUTE IDEA BODY BACK PARENT FACE OTHERS LEVEL OFFICE DOOR HEALTH PERSON ART WAR HISTORY PARTY RESULT CHANGE MORNING REASON RESEARCH GIRL BOY MOMENT AIR TEACHER FORCE EDUCATION LOVE HUMAN FEELING").split(" ");
+const WORDS = new Set([...BANK.map(w => w[0]), ...COMMON]);
+const ROUNDS = 10;
+
+const $ = id => document.getElementById(id);
+let deck = [], round = 0, score = 0, streak = 0, bestStreak = 0, cracked = 0;
+let target = "", cipher = "", shift = 0, dial = 0, turns = 0, wrong = 0, hints = 0;
+let startedAt = 0, timerId = null, locked = false, soundOn = true, audio = null;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function shiftWord(word, n){ return [...word].map(c => String.fromCharCode(65 + ((c.charCodeAt(0)-65+n)%26+26)%26)).join(""); }
+function beep(freq, dur=0.07, type="sine"){
+  if(!soundOn) return;
+  try{
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur);
+  }catch(e){ /* sound is optional */ }
+}
+function tiles(el, word, pop){
+  el.innerHTML = "";
+  for(const c of word){
+    const d = document.createElement("div");
+    d.className = "tile" + (pop ? " pop" : ""); d.textContent = c; el.appendChild(d);
+  }
+}
+function renderDots(){
+  $("dots").innerHTML = "";
+  for(let i=0;i<ROUNDS;i++){
+    const d = document.createElement("div");
+    d.className = "dot" + (i < round ? " done" : i === round ? " now" : "");
+    $("dots").appendChild(d);
+  }
+}
+function hud(){
+  $("vaultNo").textContent = Math.min(round+1, ROUNDS) + " / " + ROUNDS;
+  $("score").textContent = score;
+  $("streak").textContent = streak;
+  renderDots();
+}
+function say(text, cls){ const m = $("msg"); m.textContent = text; m.className = "msg " + (cls||""); }
+
+function startGame(){
+  deck = shuffle([...BANK]).slice(0, ROUNDS);
+  round = 0; score = 0; streak = 0; bestStreak = 0; cracked = 0;
+  $("play").style.display = ""; $("end").style.display = "none";
+  nextVault();
+}
+function nextVault(){
+  if(round >= ROUNDS) return endGame();
+  const [word, cat, clue] = deck[round];
+  target = word;
+  shift = 3 + Math.floor(Math.random()*21);       /* 3..23: never trivial */
+  cipher = shiftWord(target, shift);
+  dial = 0; turns = 0; wrong = 0; hints = 0; locked = false;
+  $("category").textContent = cat + " · " + target.length + " letters";
+  $("clue").textContent = clue;
+  tiles($("cipher"), cipher, false);
+  $("preview").classList.remove("win");
+  say("");
+  startedAt = Date.now();
+  clearInterval(timerId);
+  $("timer").textContent = "0s";
+  timerId = setInterval(() => { $("timer").textContent = Math.floor((Date.now()-startedAt)/1000) + "s"; }, 250);
+  updatePreview(false);
+  hud();
+}
+function updatePreview(pop){
+  tiles($("preview"), shiftWord(cipher, dial), pop);
+  const shown = ((dial % 26) + 26) % 26;
+  $("dialVal").textContent = (dial > 0 ? "+" : "") + dial + (Math.abs(dial) >= 26 ? " (" + shown + ")" : "");
+}
+function turn(n){
+  if(locked) return;
+  dial += n; turns += Math.abs(n);
+  updatePreview(true);
+  beep(300 + ((dial % 26 + 26) % 26) * 14, 0.05, "triangle");
+}
+function confettiLetters(){
+  const box = $("confetti"); box.innerHTML = "";
+  const letters = "SHIFT!★";
+  for(let i=0;i<36;i++){
+    const s = document.createElement("span");
+    s.textContent = letters[Math.floor(Math.random()*letters.length)];
+    s.style.left = Math.random()*100 + "vw";
+    s.style.fontSize = (16 + Math.random()*26) + "px";
+    s.style.color = ["#ffc94d","#3ddc97","#ff6b9d","#f4f1e6"][i % 4];
+    s.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
+    box.appendChild(s);
+  }
+  setTimeout(() => box.innerHTML = "", 3400);
+}
+function finishVault(won, text){
+  locked = true; clearInterval(timerId);
+  if(won){
+    cracked++; streak++; bestStreak = Math.max(bestStreak, streak);
+    const secs = Math.floor((Date.now()-startedAt)/1000);
+    const par = Math.min(shift, 26-shift);
+    const gained = Math.max(20, 100 + target.length*15 - Math.max(0, turns-par)*4 - secs*2 - wrong*25 + (streak-1)*20);
+    score += gained;
+    $("preview").classList.add("win");
+    say(text + " +" + gained + " points" + (streak > 1 ? " · streak ×" + streak : ""), "good");
+    beep(660, .12); setTimeout(() => beep(880, .16), 110);
+    confettiLetters();
+  } else {
+    streak = 0;
+    tiles($("preview"), target, false);
+    say(text + " It was " + target + " (shifted +" + shift + ").", "bad");
+    beep(180, .2, "sawtooth");
+  }
+  hud();
+  round++;
+  setTimeout(nextVault, won ? 1700 : 2300);
+}
+function unlock(){
+  if(locked) return;
+  const guess = shiftWord(cipher, dial);
+  if(guess === target) return finishVault(true, "🔓 Cracked it — " + target + "!");
+  wrong++;
+  const vault = $("vault");
+  vault.classList.remove("shake"); void vault.offsetWidth; vault.classList.add("shake");
+  beep(220, .12, "square");
+  if(wrong >= 3) return finishVault(false, "The vault slams shut.");
+  if(WORDS.has(guess)) say("⚠️ False friend! " + guess + " is a real word — but it doesn't fit the clue. " + (3-wrong) + " tries left.", "warn");
+  else say("Still gibberish. The lock rattles… " + (3-wrong) + " tries left.", "bad");
+}
+function hint(){
+  if(locked) return;
+  hints++; score = Math.max(0, score - 30); hud();
+  if(hints === 1) say("Hint: it starts with " + target[0] + ".", "");
+  else if(hints === 2) say("Hint: turn the dial " + (shift <= 13 ? "backwards (−)" : "forwards (+)") + " the short way.", "");
+  else say("Hint: the short way is " + Math.min(shift, 26-shift) + " steps from zero.", "");
+  beep(520, .08);
+}
+function endGame(){
+  clearInterval(timerId);
+  $("play").style.display = "none"; $("end").style.display = "block";
+  const grade = cracked >= 9 ? "S" : cracked >= 7 ? "A" : cracked >= 5 ? "B" : cracked >= 3 ? "C" : "D";
+  $("grade").textContent = grade;
+  $("endTitle").textContent = cracked >= 9 ? "Vault master!" : cracked >= 6 ? "Sharp codebreaker!" : cracked >= 3 ? "Getting warmer…" : "The vaults keep their secrets.";
+  $("endStats").textContent = "Cracked " + cracked + " / " + ROUNDS + " vaults · Score " + score + " · Best streak " + bestStreak;
+  hud();
+}
+
+document.querySelectorAll("[data-turn]").forEach(b => b.addEventListener("click", () => turn(Number(b.dataset.turn))));
+$("unlock").addEventListener("click", unlock);
+$("hint").addEventListener("click", hint);
+$("giveUp").addEventListener("click", () => { if(!locked) finishVault(false, "You walk away."); });
+$("again").addEventListener("click", startGame);
+$("sound").addEventListener("click", () => { soundOn = !soundOn; $("sound").textContent = "Sound: " + (soundOn ? "on" : "off"); });
+$("share").addEventListener("click", async () => {
+  const text = "Shift Happens! I cracked " + cracked + "/" + ROUNDS + " word vaults and scored " + score + ".";
+  try{ await navigator.clipboard.writeText(text); $("endMsg").textContent = "Copied — paste it anywhere."; }
+  catch(e){ $("endMsg").textContent = text; }
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowLeft"){ turn(e.shiftKey ? -5 : -1); e.preventDefault(); }
+  else if(e.key === "ArrowRight"){ turn(e.shiftKey ? 5 : 1); e.preventDefault(); }
+  else if(e.key === "Enter"){ unlock(); }
+  else if(e.key.toLowerCase() === "h"){ hint(); }
+});
+startGame();
+</script>
+</body>
+</html>
